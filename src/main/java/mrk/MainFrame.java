@@ -5,6 +5,8 @@ import javax.swing.border.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.File;
+import java.awt.Desktop;
+import java.io.IOException;
 
 public class MainFrame extends JFrame {
     private JTextField projectFolderField;
@@ -13,6 +15,7 @@ public class MainFrame extends JFrame {
     private JProgressBar progressBar;
     private JButton startButton;
     private JCheckBox javaCheckBox, xmlCheckBox, propertiesCheckBox, jsonCheckBox, yamlCheckBox, sqlCheckBox, txtCheckBox, mdCheckBox;
+    private JCheckBox jsCheckBox, cCheckBox, cppCheckBox, pyCheckBox;
     private JCheckBox excludeGitCheckBox, excludeTargetCheckBox, excludeNodeModulesCheckBox, excludeBuildCheckBox;
 
     public MainFrame() {
@@ -109,6 +112,11 @@ public class MainFrame extends JFrame {
         fileTypesPanel.setBorder(BorderFactory.createTitledBorder("Типы файлов для сбора"));
 
         javaCheckBox = new JCheckBox(".java", true);
+        jsCheckBox  = new JCheckBox(".js", true);
+        cCheckBox   = new JCheckBox(".c", true);
+        cppCheckBox = new JCheckBox(".cpp", true);
+        pyCheckBox  = new JCheckBox(".py", true);
+
         xmlCheckBox = new JCheckBox(".xml", true);
         propertiesCheckBox = new JCheckBox(".properties", true);
         jsonCheckBox = new JCheckBox(".json", true);
@@ -118,6 +126,11 @@ public class MainFrame extends JFrame {
         mdCheckBox = new JCheckBox(".md", true);
 
         fileTypesPanel.add(javaCheckBox);
+        fileTypesPanel.add(jsCheckBox);
+        fileTypesPanel.add(cCheckBox);
+        fileTypesPanel.add(cppCheckBox);
+        fileTypesPanel.add(pyCheckBox);
+
         fileTypesPanel.add(xmlCheckBox);
         fileTypesPanel.add(propertiesCheckBox);
         fileTypesPanel.add(jsonCheckBox);
@@ -237,10 +250,12 @@ public class MainFrame extends JFrame {
     }
 
     private void setUIEnabled(boolean enabled) {
-        startButton.setEnabled(enabled);
-        projectFolderField.setEnabled(enabled);
-        outputFileField.setEnabled(enabled);
         javaCheckBox.setEnabled(enabled);
+        jsCheckBox.setEnabled(enabled);
+        cCheckBox.setEnabled(enabled);
+        cppCheckBox.setEnabled(enabled);
+        pyCheckBox.setEnabled(enabled);
+
         xmlCheckBox.setEnabled(enabled);
         propertiesCheckBox.setEnabled(enabled);
         jsonCheckBox.setEnabled(enabled);
@@ -248,10 +263,6 @@ public class MainFrame extends JFrame {
         sqlCheckBox.setEnabled(enabled);
         txtCheckBox.setEnabled(enabled);
         mdCheckBox.setEnabled(enabled);
-        excludeGitCheckBox.setEnabled(enabled);
-        excludeTargetCheckBox.setEnabled(enabled);
-        excludeNodeModulesCheckBox.setEnabled(enabled);
-        excludeBuildCheckBox.setEnabled(enabled);
 
         if (enabled) {
             startButton.setText("Начать сбор кода");
@@ -287,6 +298,11 @@ public class MainFrame extends JFrame {
 
             // Настраиваем сборщик
             if (javaCheckBox.isSelected()) collector.addExtension(".java");
+            if (jsCheckBox.isSelected())  collector.addExtension(".js");
+            if (cCheckBox.isSelected())   collector.addExtension(".c");
+            if (cppCheckBox.isSelected()) collector.addExtension(".cpp");
+            if (pyCheckBox.isSelected())  collector.addExtension(".py");
+
             if (xmlCheckBox.isSelected()) collector.addExtension(".xml");
             if (propertiesCheckBox.isSelected()) collector.addExtension(".properties");
             if (jsonCheckBox.isSelected()) collector.addExtension(".json");
@@ -297,11 +313,6 @@ public class MainFrame extends JFrame {
             if (sqlCheckBox.isSelected()) collector.addExtension(".sql");
             if (txtCheckBox.isSelected()) collector.addExtension(".txt");
             if (mdCheckBox.isSelected()) collector.addExtension(".md");
-
-            if (excludeGitCheckBox.isSelected()) collector.excludeDirectory(".git");
-            if (excludeTargetCheckBox.isSelected()) collector.excludeDirectory("target");
-            if (excludeNodeModulesCheckBox.isSelected()) collector.excludeDirectory("node_modules");
-            if (excludeBuildCheckBox.isSelected()) collector.excludeDirectory("build");
 
             // Устанавливаем callback для логов
             collector.setLogCallback(message -> publish(message));
@@ -327,14 +338,61 @@ public class MainFrame extends JFrame {
             try {
                 get(); // Проверяем на исключения
                 log("✓ Сбор кода завершен успешно!");
-                JOptionPane.showMessageDialog(MainFrame.this,
-                        "Сбор кода завершен!\nФайл сохранен: " + outputPath,
+
+                String message = "Сбор кода завершен!\nФайл сохранен: " + outputPath;
+
+                Object[] options = {"Открыть файл", "Открыть папку", "Закрыть"};
+                int choice = JOptionPane.showOptionDialog(
+                        MainFrame.this,
+                        message,
                         "Готово",
-                        JOptionPane.INFORMATION_MESSAGE);
+                        JOptionPane.YES_NO_CANCEL_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE,
+                        null,
+                        options,
+                        options[0]
+                );
+
+                if (choice == JOptionPane.YES_OPTION) { // "Открыть файл"
+                    openFileOrDirectory(true, outputPath);
+                } else if (choice == JOptionPane.NO_OPTION) { // "Открыть папку"
+                    openFileOrDirectory(false, outputPath);
+                }
+
             } catch (Exception e) {
                 log("✗ Ошибка: " + e.getMessage());
                 showError("Ошибка при сборе кода: " + e.getMessage());
             }
+        }
+    }
+
+    // Вспомогательный метод для открытия файла или папки
+    private void openFileOrDirectory(boolean openFile, String path) {
+        try {
+            if (!Desktop.isDesktopSupported()) {
+                showError("Открытие через проводник не поддерживается на этой платформе.");
+                return;
+            }
+
+            Desktop desktop = Desktop.getDesktop();
+            File target = new File(path);
+
+            if (openFile) {
+                if (target.exists()) {
+                    desktop.open(target);
+                } else {
+                    showError("Файл не найден: " + path);
+                }
+            } else {
+                File dir = target.getParentFile();
+                if (dir != null && dir.exists()) {
+                    desktop.open(dir);
+                } else {
+                    showError("Папка не найдена: " + (dir != null ? dir.getAbsolutePath() : path));
+                }
+            }
+        } catch (IOException e) {
+            showError("Ошибка при открытии: " + e.getMessage());
         }
     }
 
