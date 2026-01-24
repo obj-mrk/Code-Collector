@@ -14,7 +14,7 @@ public class MainFrame extends JFrame {
     private JTextArea logArea;
     private JProgressBar progressBar;
     private JButton startButton;
-    private JCheckBox javaCheckBox, xmlCheckBox, propertiesCheckBox, jsonCheckBox, yamlCheckBox, sqlCheckBox, txtCheckBox, mdCheckBox;
+    private JCheckBox javaCheckBox, xmlCheckBox, propertiesCheckBox, jsonCheckBox, yamlCheckBox, sqlCheckBox, txtCheckBox, mdCheckBox, htmlCheckBox, cssCheckBox;
     private JCheckBox jsCheckBox, cCheckBox, cppCheckBox, pyCheckBox;
     private JCheckBox excludeGitCheckBox, excludeTargetCheckBox, excludeNodeModulesCheckBox, excludeBuildCheckBox;
 
@@ -113,6 +113,8 @@ public class MainFrame extends JFrame {
 
         javaCheckBox = new JCheckBox(".java", true);
         jsCheckBox  = new JCheckBox(".js", true);
+        htmlCheckBox  = new JCheckBox(".html", true);
+        cssCheckBox  = new JCheckBox(".css", true);
         cCheckBox   = new JCheckBox(".c", true);
         cppCheckBox = new JCheckBox(".cpp", true);
         pyCheckBox  = new JCheckBox(".py", true);
@@ -127,6 +129,8 @@ public class MainFrame extends JFrame {
 
         fileTypesPanel.add(javaCheckBox);
         fileTypesPanel.add(jsCheckBox);
+        fileTypesPanel.add(htmlCheckBox);
+        fileTypesPanel.add(cssCheckBox);
         fileTypesPanel.add(cCheckBox);
         fileTypesPanel.add(cppCheckBox);
         fileTypesPanel.add(pyCheckBox);
@@ -252,6 +256,8 @@ public class MainFrame extends JFrame {
     private void setUIEnabled(boolean enabled) {
         javaCheckBox.setEnabled(enabled);
         jsCheckBox.setEnabled(enabled);
+        htmlCheckBox.setEnabled(enabled);
+        cssCheckBox.setEnabled(enabled);
         cCheckBox.setEnabled(enabled);
         cppCheckBox.setEnabled(enabled);
         pyCheckBox.setEnabled(enabled);
@@ -299,6 +305,8 @@ public class MainFrame extends JFrame {
             // Настраиваем сборщик
             if (javaCheckBox.isSelected()) collector.addExtension(".java");
             if (jsCheckBox.isSelected())  collector.addExtension(".js");
+            if (htmlCheckBox.isSelected())  collector.addExtension(".html");
+            if (cssCheckBox.isSelected())  collector.addExtension(".css");
             if (cCheckBox.isSelected())   collector.addExtension(".c");
             if (cppCheckBox.isSelected()) collector.addExtension(".cpp");
             if (pyCheckBox.isSelected())  collector.addExtension(".py");
